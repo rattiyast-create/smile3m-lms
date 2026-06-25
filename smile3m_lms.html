@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMILE-3M Reflection LMS & Assessment System</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter and Kanit for beautiful Thai UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for Admin Analytics Dashboard -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Kanit', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Kanit', 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-gradient-to-r from-primary-800 to-primary-600 text-white shadow-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-white text-primary-700 p-2 rounded-xl shadow-inner">
+                        <i class="fa-solid fa-heart-pulse text-2xl animate-pulse"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold leading-tight">SMILE-3M Reflection</h1>
+                        <p class="text-xs text-primary-100">ระบบบริหารจัดการเรียนรู้และประเมินสมรรถนะจริยธรรมพยาบาล ๒๕๖๙</p>
+                    </div>
+                </div>
+                <!-- Role Switcher Tabs (Desktop) -->
+                <div class="hidden md:flex space-x-1 bg-primary-900/40 p-1 rounded-xl">
+                    <button onclick="switchRole('nurse')" id="tab-nurse" class="role-tab px-4 py-2 rounded-lg text-sm font-medium transition duration-150 ease-in-out flex items-center gap-2 bg-white text-primary-800 shadow-sm">
+                        <i class="fa-solid fa-user-nurse"></i> โหมดพยาบาล (ผู้เรียน)
+                    </button>
+                    <button onclick="switchRole('evaluator')" id="tab-evaluator" class="role-tab px-4 py-2 rounded-lg text-sm font-medium transition duration-150 ease-in-out flex items-center gap-2 text-primary-100 hover:text-white hover:bg-primary-700/50">
+                        <i class="fa-solid fa-clipboard-check"></i> โหมดหัวหน้างาน/กรรมการ
+                    </button>
+                    <button onclick="switchRole('admin')" id="tab-admin" class="role-tab px-4 py-2 rounded-lg text-sm font-medium transition duration-150 ease-in-out flex items-center gap-2 text-primary-100 hover:text-white hover:bg-primary-700/50">
+                        <i class="fa-solid fa-chart-line"></i> จัดการระบบ & แดชบอร์ด
+                    </button>
+                </div>
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center">
+                    <button onclick="toggleMobileMenu()" class="text-white hover:text-primary-200 focus:outline-none">
+                        <i class="fa-solid fa-bars text-xl" id="menu-icon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Navigation Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-primary-800 border-t border-primary-700 px-2 pt-2 pb-4 space-y-1">
+            <button onclick="switchRole('nurse'); toggleMobileMenu()" class="w-full text-left px-4 py-3 rounded-lg text-base font-medium text-white hover:bg-primary-700 flex items-center gap-3">
+                <i class="fa-solid fa-user-nurse w-5"></i> โหมดพยาบาล (ผู้เรียน)
+            </button>
+            <button onclick="switchRole('evaluator'); toggleMobileMenu()" class="w-full text-left px-4 py-3 rounded-lg text-base font-medium text-primary-100 hover:text-white hover:bg-primary-700 flex items-center gap-3">
+                <i class="fa-solid fa-clipboard-check w-5"></i> โหมดหัวหน้างาน/กรรมการ
+            </button>
+            <button onclick="switchRole('admin'); toggleMobileMenu()" class="w-full text-left px-4 py-3 rounded-lg text-base font-medium text-primary-100 hover:text-white hover:bg-primary-700 flex items-center gap-3">
+                <i class="fa-solid fa-chart-line w-5"></i> จัดการระบบ & แดชบอร์ด
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- ================= NURSE SECTION ================= -->
+        <section id="section-nurse" class="space-y-6">
+            <!-- Header Card -->
+            <div class="bg-gradient-to-r from-teal-50 to-emerald-50 border border-teal-200/60 rounded-2xl p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-teal-900 flex items-center gap-2">
+                        <i class="fa-solid fa-user-nurse text-primary-600"></i> บันทึกการสะท้อนคิดเชิงจริยธรรม (SMILE-3M)
+                    </h2>
+                    <p class="text-slate-600 text-sm mt-1">กรุณาเลือกสถานการณ์จำลองที่ได้รับมอบหมาย เขียนสะท้อนคิด และทำแบบประเมินตนเองให้ครบถ้วนก่อนส่งเข้าระบบ</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-semibold bg-primary-100 text-primary-800 px-3 py-1.5 rounded-full">สถานการณ์จำลองมาตรฐาน</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Left: Scenario Selector & Detail -->
+                <div class="lg:col-span-1 space-y-6">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+                        <h3 class="font-bold text-slate-800 text-md flex items-center gap-2 pb-3 border-b border-slate-100">
+                            <i class="fa-solid fa-book-open text-primary-500"></i> เลือกสถานการณ์จำลอง
+                        </h3>
+                        <div id="scenario-list" class="space-y-2">
+                            <!-- Scenarios populated dynamically by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Selected Scenario Detail Card -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+                        <div class="flex justify-between items-start">
+                            <span class="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200/50 px-2.5 py-1 rounded-md">ประเด็นจริยธรรม</span>
+                            <span class="text-xs text-slate-500" id="scenario-code">--</span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 text-md" id="scenario-title">-- โหลดข้อมูลสถานการณ์ --</h4>
+                        <div class="bg-slate-50 p-4 rounded-xl text-slate-700 text-sm leading-relaxed border border-slate-100 italic" id="scenario-desc">
+                            -- รายละเอียดโจทย์จำลอง --
+                        </div>
+                        <div class="text-xs text-amber-800 bg-amber-50/80 p-3 rounded-lg border border-amber-100 flex gap-2">
+                            <i class="fa-solid fa-circle-info mt-0.5"></i>
+                            <span><strong>คำแนะนำ:</strong> ในขณะบันทึกคำตอบโปรดอ้างอิงสถานการณ์ข้างต้น และพยายามเชื่อมโยงให้สอดคล้องตามตัวแปร SMILE และ 3M</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Answer Fields and Self-Assessment -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Identity Form -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+                        <h3 class="font-bold text-slate-800 text-md pb-2 border-b border-slate-100 flex items-center gap-2">
+                            <i class="fa-solid fa-id-card text-primary-500"></i> ข้อมูลผู้บันทึก
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-500 mb-1">ชื่อ-นามสกุล (พยาบาลวิชาชีพ)</label>
+                                <input type="text" id="nurse-name" value="พว.ณิชกานต์ รักพยาบาล" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none text-sm transition">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-500 mb-1">หอผู้ป่วย / หน่วยงาน</label>
+                                <select id="nurse-dept" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none text-sm transition">
+                                    <option value="OPD อายุรกรรม">OPD อายุรกรรม</option>
+                                    <option value="OPD กุมารเวชกรรม">OPD กุมารเวชกรรม</option>
+                                    <option value="OPD นรีเวชกรรม">OPD นรีเวชกรรม</option>
+                                    <option value="อุบัติเหตุและฉุกเฉิน (ER)">อุบัติเหตุและฉุกเฉิน (ER)</option>
+                                    <option value="หอผู้ป่วยวิกฤต (ICU)">หอผู้ป่วยวิกฤต (ICU)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SMILE-3M Writeup -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
+                        <h3 class="font-bold text-slate-800 text-md pb-3 border-b border-slate-100 flex items-center justify-between">
+                            <span class="flex items-center gap-2"><i class="fa-solid fa-pen-to-square text-primary-500"></i> 1. บันทึกการวิเคราะห์ (SMILE-3M Reflection Log)</span>
+                            <span class="text-xs font-normal text-slate-400">กรอกข้อมูลให้ครบถ้วน</span>
+                        </h3>
+
+                        <!-- S -->
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-slate-700 flex items-center justify-between">
+                                <span class="text-primary-700 font-bold" id="label-s-category">S - Situation (สถานการณ์ทางจริยธรรมที่พบ)</span>
+                                <span class="text-xs font-normal text-slate-400">ระบุปัญหา/ความยากในการตัดสินใจ</span>
+                            </label>
+                            <textarea id="ans-s" rows="3" placeholder="ระบุและอธิบายเหตุการณ์ในเคสนี้ว่ามีประเด็นความขัดแย้งทางจริยธรรมหรือความท้าทายอย่างไร..." class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none text-sm leading-relaxed transition"></textarea>
+                        </div>
+
+                        <!-- M -->
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-slate-700 flex items-center justify-between">
+                                <span class="text-primary-700 font-bold" id="label-m-category">M - Moral Principle (หลักจริยธรรม/กฎหมายที่เชื่อมโยง)</span>
+                                <span class="text-xs font-normal text-slate-400">อ้างอิงตามหลักวิชาชีพพยาบาล</span>
+                            </label>
+                            <textarea id="ans-m" rows="3" placeholder="ระบุหลักจริยธรรมวิชาชีพหรือจรรยาบรรณพยาบาลที่ต้องคำนึงถึงในเหตุการณ์นี้..." class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none text-sm leading-relaxed transition"></textarea>
+                        </div>
+
+                        <!-- I -->
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-slate-700 flex items-center justify-between">
+                                <span class="text-primary-700 font-bold" id="label-i-category">I - Insight & Feeling (ความตระหนักรู้และความรู้สึก)</span>
+                                <span class="text-xs font-normal text-slate-400">สะท้อนอารมณ์ผลกระทบทุกฝ่าย</span>
+                            </label>
+                            <textarea id="ans-i" rows="3" placeholder="ทบทวนและสะท้อนความรู้สึกของตัวเราเอง ผู้รับบริการ/ญาติ และผู้มีส่วนร่วมในทีม..." class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none text-sm leading-relaxed transition"></textarea>
+                        </div>
+
+                        <!-- L -->
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-slate-700 flex items-center justify-between">
+                                <span class="text-primary-700 font-bold" id="label-l-category">L - Learning (บทเรียนและการเรียนรู้ใหม่)</span>
+                                <span class="text-xs font-normal text-slate-400">องค์ความรู้ใหม่ที่ช่วยให้เติบโต</span>
+                            </label>
+                            <textarea id="ans-l" rows="3" placeholder="สรุปบทเรียนสำคัญหรือแนวคิดใหม่ที่ท่านได้รับจากการทบทวนวิเคราะห์กรณีนี้..." class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none text-sm leading-relaxed transition"></textarea>
+                        </div>
+
+                        <!-- E & 3M -->
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-slate-700 flex items-center justify-between">
+                                <span class="text-primary-700 font-bold" id="label-e-category">E & 3M - Evaluation & Action (แผนปฏิบัติงานตามแนวทาง 3M)</span>
+                                <span class="text-xs font-normal text-slate-400">จัดระเบียบตาม Mind, Mouth, Muscle</span>
+                            </label>
+                            <textarea id="ans-e" rows="4" placeholder="เขียนแสดงแนวทางการแสดงออกและการลงมือปฏิบัติการพยาบาลอย่างครอบคลุม 3M (ความคิด การสื่อสาร และการกระทำ)..." class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none text-sm leading-relaxed transition"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Self-Assessment Rubrics Form -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
+                        <div class="border-b border-slate-100 pb-3">
+                            <h3 class="font-bold text-slate-800 text-md flex items-center gap-2">
+                                <i class="fa-solid fa-star text-amber-500"></i> 2. แบบประเมินตนเอง (SMILE-3M Self-Assessment)
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-1">โปรดพิจารณาและเลือกคะแนน (1-4) ตามความพึงพอใจและความมั่นใจในผลงานการเขียนของตนเอง</p>
+                        </div>
+
+                        <div class="space-y-4" id="self-assessment-questions">
+                            <!-- Populated dynamically by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex justify-end items-center gap-3">
+                        <button onclick="resetNurseForm()" class="px-6 py-3 border border-slate-200 text-slate-600 rounded-xl hover:bg-slate-50 text-sm font-semibold transition">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> ล้างข้อมูลเขียนใหม่
+                        </button>
+                        <button onclick="submitNurseReflection()" class="px-8 py-3 bg-gradient-to-r from-primary-600 to-primary-700 text-white rounded-xl hover:from-primary-700 hover:to-primary-800 text-sm font-semibold shadow-md shadow-primary-700/10 transition flex items-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i> ส่งบันทึกเข้าระบบ
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= EVALUATOR SECTION ================= -->
+        <section id="section-evaluator" class="space-y-6 hidden">
+            <!-- Header Card -->
+            <div class="bg-gradient-to-r from-teal-800 to-primary-700 text-white rounded-2xl p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-clipboard-check"></i> ระบบประเมินสมรรถนะเชิงจริยธรรมของพยาบาลวิชาชีพ
+                    </h2>
+                    <p class="text-primary-100 text-sm mt-1">ผู้ตรวจประเมิน: หัวหน้าหอผู้ป่วย (Head Nurse) และ คณะกรรมการจริยธรรมทางการพยาบาล</p>
+                </div>
+                <div class="flex gap-2">
+                    <span id="pending-badge" class="bg-amber-500 text-white text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1">
+                        <i class="fa-regular fa-clock"></i> รอตรวจ 0 รายการ
+                    </span>
+                    <span id="graded-badge" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1">
+                        <i class="fa-regular fa-circle-check"></i> ตรวจแล้ว 0 รายการ
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Left panel: List of submissions -->
+                <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4 max-h-[75vh] overflow-y-auto">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                        <h3 class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
+                            <i class="fa-solid fa-list-ul text-primary-500"></i> บันทึกที่ส่งประเมิน
+                        </h3>
+                        <button onclick="seedMockSubmissions()" class="text-xs text-primary-600 hover:text-primary-800 font-semibold flex items-center gap-1">
+                            <i class="fa-solid fa-arrows-rotate"></i> จำลองเพิ่มข้อมูลพยาบาล
+                        </button>
+                    </div>
+
+                    <!-- Search & Filter -->
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-3.5 text-slate-400 text-sm"></i>
+                        <input type="text" id="search-submissions" oninput="renderSubmissionList()" placeholder="ค้นหาตามชื่อ หรือหอผู้ป่วย..." class="w-full pl-9 pr-4 py-2 text-xs border border-slate-200 rounded-xl outline-none focus:ring-1 focus:ring-primary-500">
+                    </div>
+
+                    <div id="submissions-container" class="space-y-3">
+                        <!-- Dynamic list of submissions -->
+                    </div>
+                </div>
+
+                <!-- Right panel: Split Screen view (Answers vs Scoring) -->
+                <div class="lg:col-span-8 space-y-6" id="empty-evaluation-state">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-12 text-center text-slate-400">
+                        <div class="w-20 h-20 bg-slate-50 text-slate-300 rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-100">
+                            <i class="fa-solid fa-signature text-3xl"></i>
+                        </div>
+                        <h4 class="font-bold text-slate-700 text-md">โปรดเลือกรายการบันทึกจากเมนูด้านซ้ายเพื่อเริ่มต้นประเมิน</h4>
+                        <p class="text-xs text-slate-400 mt-1">ระบบจะแสดงข้อความสะท้อนคิดของพยาบาลเคียงข้างกับตารางคะแนนรูบริกสำหรับคณะกรรมการตรวจ</p>
+                    </div>
+                </div>
+
+                <!-- Evaluator grading form (Active State) -->
+                <div class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-6 hidden" id="active-evaluation-container">
+                    
+                    <!-- Left Column: Nurse Answers -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5 max-h-[75vh] overflow-y-auto">
+                        <div class="flex justify-between items-start border-b border-slate-100 pb-3">
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-md" id="view-nurse-name">--</h4>
+                                <p class="text-xs text-slate-500" id="view-nurse-dept">--</p>
+                            </div>
+                            <span class="text-xs px-2.5 py-1 rounded-full font-bold bg-amber-50 text-amber-700 border border-amber-200" id="view-scenario-badge">--</span>
+                        </div>
+
+                        <!-- Scenario context in review -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 text-xs text-slate-600 leading-relaxed">
+                            <strong class="text-slate-800">โจทย์จำลอง:</strong> <span id="view-scenario-desc">--</span>
+                        </div>
+
+                        <div class="space-y-4">
+                            <!-- S -->
+                            <div class="space-y-1">
+                                <span class="text-xs font-bold text-primary-800 bg-primary-50 px-2 py-0.5 rounded" id="view-s-title">S - Situation</span>
+                                <p class="text-xs text-slate-700 leading-relaxed pl-1 whitespace-pre-line" id="view-ans-s">--</p>
+                            </div>
+                            <!-- M -->
+                            <div class="space-y-1">
+                                <span class="text-xs font-bold text-primary-800 bg-primary-50 px-2 py-0.5 rounded" id="view-m-title">M - Moral Principle</span>
+                                <p class="text-xs text-slate-700 leading-relaxed pl-1 whitespace-pre-line" id="view-ans-m">--</p>
+                            </div>
+                            <!-- I -->
+                            <div class="space-y-1">
+                                <span class="text-xs font-bold text-primary-800 bg-primary-50 px-2 py-0.5 rounded" id="view-i-title">I - Insight & Feeling</span>
+                                <p class="text-xs text-slate-700 leading-relaxed pl-1 whitespace-pre-line" id="view-ans-i">--</p>
+                            </div>
+                            <!-- L -->
+                            <div class="space-y-1">
+                                <span class="text-xs font-bold text-primary-800 bg-primary-50 px-2 py-0.5 rounded" id="view-l-title">L - Learning</span>
+                                <p class="text-xs text-slate-700 leading-relaxed pl-1 whitespace-pre-line" id="view-ans-l">--</p>
+                            </div>
+                            <!-- E -->
+                            <div class="space-y-1">
+                                <span class="text-xs font-bold text-primary-800 bg-primary-50 px-2 py-0.5 rounded" id="view-e-title">E - Action & 3M</span>
+                                <p class="text-xs text-slate-700 leading-relaxed pl-1 whitespace-pre-line" id="view-ans-e">--</p>
+                            </div>
+                        </div>
+
+                        <!-- Nurse Self Score Preview -->
+                        <div class="bg-amber-50/50 border border-amber-200/50 p-4 rounded-xl space-y-2">
+                            <div class="flex items-center justify-between text-xs font-bold text-amber-800">
+                                <span><i class="fa-solid fa-face-smile"></i> คะแนนที่พยาบาลประเมินตนเอง</span>
+                                <span id="view-self-total-score">0 / 24 คะแนน</span>
+                            </div>
+                            <div class="grid grid-cols-6 gap-1 text-[10px] text-center font-semibold text-amber-700">
+                                <div class="bg-white border border-amber-200 rounded p-1" id="self-cell-s">S: <span id="self-s-val">0</span></div>
+                                <div class="bg-white border border-amber-200 rounded p-1" id="self-cell-m">M: <span id="self-m-val">0</span></div>
+                                <div class="bg-white border border-amber-200 rounded p-1" id="self-cell-i">I: <span id="self-i-val">0</span></div>
+                                <div class="bg-white border border-amber-200 rounded p-1" id="self-cell-l">L: <span id="self-l-val">0</span></div>
+                                <div class="bg-white border border-amber-200 rounded p-1" id="self-cell-e">E: <span id="self-e-val">0</span></div>
+                                <div class="bg-white border border-amber-200 rounded p-1" id="self-cell-3m">3M: <span id="self-3m-val">0</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Evaluator Rubrics Grading Form -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6 max-h-[75vh] overflow-y-auto">
+                        <div class="border-b border-slate-100 pb-3 flex justify-between items-center">
+                            <h4 class="font-bold text-slate-900 text-sm flex items-center gap-1.5">
+                                <i class="fa-solid fa-gavel text-primary-500"></i> ตารางให้คะแนนผู้ประเมิน
+                            </h4>
+                            <div class="text-xs text-slate-500 font-semibold bg-slate-100 px-2 py-1 rounded">
+                                คะแนนรวม: <span class="text-primary-700 font-bold" id="evaluator-live-score">0</span> / 24
+                            </div>
+                        </div>
+
+                        <!-- Scoring Form Rubrics Inputs -->
+                        <div class="space-y-5" id="evaluator-rubric-questions">
+                            <!-- Populated dynamically by JS -->
+                        </div>
+
+                        <!-- Feedback Box -->
+                        <div class="space-y-1.5">
+                            <label class="block text-xs font-bold text-slate-600 flex items-center gap-1">
+                                <i class="fa-regular fa-comment-dots text-primary-500"></i> ข้อเสนอแนะและความคิดเห็นจากคณะกรรมการ
+                            </label>
+                            <textarea id="evaluator-feedback" rows="3" placeholder="ข้อเสนอแนะเพื่อการพัฒนาทักษะและการแสดงออกเชิงจริยธรรม..." class="w-full px-4 py-2.5 text-xs border border-slate-200 rounded-xl outline-none focus:ring-1 focus:ring-primary-500 transition"></textarea>
+                        </div>
+
+                        <!-- Submit Buttons -->
+                        <div class="flex gap-2">
+                            <button onclick="cancelEvaluation()" class="w-1/3 py-2.5 border border-slate-200 text-slate-600 text-xs font-bold rounded-xl hover:bg-slate-50 transition">
+                                ยกเลิก
+                            </button>
+                            <button onclick="submitEvaluation()" class="w-2/3 py-2.5 bg-gradient-to-r from-primary-600 to-primary-700 text-white text-xs font-bold rounded-xl hover:from-primary-700 hover:to-primary-800 transition shadow-sm flex justify-center items-center gap-2">
+                                <i class="fa-solid fa-check-double"></i> บันทึกผลประเมินสำเร็จ
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= ADMIN SECTION ================= -->
+        <section id="section-admin" class="space-y-6 hidden">
+            <!-- Header Card -->
+            <div class="bg-gradient-to-r from-slate-800 to-slate-900 text-white rounded-2xl p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-gears text-primary-500"></i> โหมดการตั้งค่าระบบ & สรุปวิเคราะห์ข้อมูล (Admin Dashboard)
+                    </h2>
+                    <p class="text-slate-300 text-sm mt-1">จัดการสถานการณ์จำลอง เกณฑ์รูบริก ตารางคะแนนรายบุคคล และแดชบอร์ดสรุปผลการวัดตัวชี้วัดปี ๒๕๖๙</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="exportToCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-2">
+                        <i class="fa-solid fa-file-excel"></i> ดึงรายงาน Excel / CSV
+                    </button>
+                    <button onclick="triggerResetLmsData()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-3 py-2.5 rounded-xl transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-trash-can"></i> รีเซ็ตคะแนนทั้งหมด
+                    </button>
+                </div>
+            </div>
+
+            <!-- Admin Sub-Navigation Tabs -->
+            <div class="flex border-b border-slate-200 bg-white p-2 rounded-xl shadow-sm gap-2">
+                <button onclick="switchAdminSubTab('dashboard')" id="admin-subtab-dashboard" class="px-5 py-2.5 text-xs font-bold rounded-lg transition-all duration-150 flex items-center gap-2 bg-primary-600 text-white shadow-sm">
+                    <i class="fa-solid fa-chart-column"></i> แดชบอร์ดสรุปสถิติ (KPIs)
+                </button>
+                <button onclick="switchAdminSubTab('table')" id="admin-subtab-table" class="px-5 py-2.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-800 hover:bg-slate-50 transition-all duration-150 flex items-center gap-2">
+                    <i class="fa-solid fa-database"></i> ฐานข้อมูลและรายงานพยาบาล
+                </button>
+                <button onclick="switchAdminSubTab('config')" id="admin-subtab-config" class="px-5 py-2.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-800 hover:bg-slate-50 transition-all duration-150 flex items-center gap-2">
+                    <i class="fa-solid fa-sliders"></i> ตั้งค่าสถานการณ์ & เกณฑ์ประเมิน
+                </button>
+            </div>
+
+            <!-- SUB-TAB: Dashboard View -->
+            <div id="admin-subview-dashboard" class="space-y-6">
+                <!-- KPI Metric Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Card 1: Send Rate -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 relative overflow-hidden flex flex-col justify-between min-h-[140px]">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="text-xs font-bold text-slate-400 block uppercase">อัตราการส่งงาน</span>
+                                <span class="text-3xl font-extrabold text-slate-800 mt-1" id="kpi-participation-rate">0%</span>
+                            </div>
+                            <div class="bg-primary-50 text-primary-600 w-10 h-10 rounded-full flex items-center justify-center">
+                                <i class="fa-solid fa-users text-lg"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-50 flex items-center text-xs text-slate-500">
+                            <span>เป้าประสงค์: พยาบาลส่งรายงานสะท้อนคิด</span>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Passing Rate (KPI Target >= 80%) -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 relative overflow-hidden flex flex-col justify-between min-h-[140px]">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="text-xs font-bold text-slate-400 block uppercase">ร้อยละพยาบาลที่ผ่านเกณฑ์</span>
+                                <span class="text-3xl font-extrabold text-teal-600 mt-1" id="kpi-passing-rate">0%</span>
+                            </div>
+                            <div class="bg-teal-50 text-teal-600 w-10 h-10 rounded-full flex items-center justify-center">
+                                <i class="fa-solid fa-user-check text-lg"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-50 flex items-center text-xs text-slate-500">
+                            <span>เป้าหมายวิชาชีพ: <strong class="text-teal-700">&ge; 80%</strong> (ผ่าน 14+ คะแนน)</span>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Total Submissions -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 relative overflow-hidden flex flex-col justify-between min-h-[140px]">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="text-xs font-bold text-slate-400 block uppercase">จำนวนบันทึกในระบบ</span>
+                                <span class="text-3xl font-extrabold text-slate-800 mt-1" id="kpi-total-submissions">0</span>
+                            </div>
+                            <div class="bg-blue-50 text-blue-600 w-10 h-10 rounded-full flex items-center justify-center">
+                                <i class="fa-regular fa-file-text text-lg"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-50 flex items-center text-xs text-slate-500">
+                            <span id="kpi-evaluated-ratio">ตรวจแล้ว 0 รายการ, รอตรวจ 0 รายการ</span>
+                        </div>
+                    </div>
+
+                    <!-- Card 4: Perception Gap -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 relative overflow-hidden flex flex-col justify-between min-h-[140px]">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="text-xs font-bold text-slate-400 block uppercase">ส่วนต่างความตระหนัก (Gap)</span>
+                                <span class="text-3xl font-extrabold text-amber-600 mt-1" id="kpi-perception-gap">0.00</span>
+                            </div>
+                            <div class="bg-amber-50 text-amber-600 w-10 h-10 rounded-full flex items-center justify-center">
+                                <i class="fa-solid fa-arrow-right-arrow-left text-lg"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-50 flex items-center text-xs text-slate-500">
+                            <span>คะแนนต่างระหว่างประเมินตนเอง vs กรรมการ</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts and analytics summary -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Bar Chart: Scores by Department -->
+                    <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+                        <h3 class="font-bold text-slate-800 text-sm flex items-center gap-1.5 pb-3 border-b border-slate-100">
+                            <i class="fa-solid fa-chart-column text-primary-500"></i> คะแนนเฉลี่ยสะท้อนคิดเชิงจริยธรรมจำแนกตามกลุ่มงาน/หอผู้ป่วย
+                        </h3>
+                        <div class="h-[280px] w-full flex items-center justify-center">
+                            <canvas id="deptChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Doughnut Chart: Pass vs Fail Ratio -->
+                    <div class="lg:col-span-1 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+                        <h3 class="font-bold text-slate-800 text-sm flex items-center gap-1.5 pb-3 border-b border-slate-100">
+                            <i class="fa-solid fa-circle-pie text-primary-500"></i> สัดส่วนผ่านเกณฑ์ KPI (เป้าหมาย 80%)
+                        </h3>
+                        <div class="h-[220px] w-full flex items-center justify-center">
+                            <canvas id="passRatioChart"></canvas>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-center text-xs font-semibold pt-2 border-t border-slate-50">
+                            <div class="text-teal-600">ผ่านเกณฑ์: <span id="pass-count-text">0</span> ราย</div>
+                            <div class="text-rose-500 font-bold">ต้องพัฒนา/รอตรวจ: <span id="fail-count-text">0</span> ราย</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-TAB: Table View -->
+            <div id="admin-subview-table" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4 hidden">
+                <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-4 pb-3 border-b border-slate-100">
+                    <h3 class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
+                        <i class="fa-solid fa-table text-primary-500"></i> ตารางฐานข้อมูลการสะท้อนคิดเชิงจริยธรรมรายบุคคล
+                    </h3>
+                    <div class="flex gap-2">
+                        <input type="text" id="admin-search" oninput="renderAdminTable()" placeholder="ค้นหาตามชื่อ, หอผู้ป่วย, เคส..." class="px-4 py-1.5 border border-slate-200 rounded-xl outline-none text-xs focus:ring-1 focus:ring-primary-500 w-48 sm:w-64">
+                        <select id="admin-filter-status" onchange="renderAdminTable()" class="px-3 py-1.5 border border-slate-200 rounded-xl outline-none text-xs focus:ring-1 focus:ring-primary-500">
+                            <option value="all">ทั้งหมด</option>
+                            <option value="evaluated">ตรวจแล้ว</option>
+                            <option value="pending">รอตรวจ</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Table Container -->
+                <div class="overflow-x-auto w-full border border-slate-100 rounded-xl">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase">
+                                <th class="p-3">พยาบาลวิชาชีพ</th>
+                                <th class="p-3">หอผู้ป่วย</th>
+                                <th class="p-3">โจทย์เคส</th>
+                                <th class="p-3 text-center">คะแนนประเมินตนเอง</th>
+                                <th class="p-3 text-center">คะแนนกรรมการ</th>
+                                <th class="p-3 text-center">ส่วนต่าง (Gap)</th>
+                                <th class="p-3 text-center">สถานะประเมิน</th>
+                                <th class="p-3 text-center">สรุปผล KPI</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-table-rows" class="divide-y divide-slate-100 text-slate-700 font-medium">
+                            <!-- Dynamic Table Rows populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SUB-TAB: Config / Settings View -->
+            <div id="admin-subview-config" class="grid grid-cols-1 lg:grid-cols-12 gap-8 hidden">
+                <!-- Left Column: Scenario Config Manager -->
+                <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
+                    <div class="border-b border-slate-100 pb-3 flex justify-between items-center">
+                        <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-book-open text-primary-500"></i> จัดการสถานการณ์จำลอง (Scenarios)
+                        </h3>
+                        <button onclick="clearScenarioForm()" class="text-xs text-primary-600 hover:text-primary-800 font-semibold">
+                            + เขียนเคสใหม่
+                        </button>
+                    </div>
+
+                    <!-- Input Form for Add/Edit Scenario -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 space-y-3">
+                        <input type="hidden" id="config-scenario-id" value="">
+                        <div class="grid grid-cols-3 gap-2">
+                            <div class="col-span-1">
+                                <label class="block text-[10px] font-bold text-slate-500 mb-0.5">รหัสเคส</label>
+                                <input type="text" id="config-scenario-code" placeholder="SCN-69-XX" class="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:ring-1 focus:ring-primary-500 outline-none">
+                            </div>
+                            <div class="col-span-2">
+                                <label class="block text-[10px] font-bold text-slate-500 mb-0.5">หัวข้อสถานการณ์จำลอง</label>
+                                <input type="text" id="config-scenario-title" placeholder="พิมพ์ชื่อบทเรียนสั้นๆ เช่น ประเด็น Autonomy" class="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:ring-1 focus:ring-primary-500 outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">รายละเอียดเงื่อนไขโจทย์ (ที่จะแสดงในหน้าพยาบาล)</label>
+                            <textarea id="config-scenario-desc" rows="4" placeholder="พิมพ์รายละเอียดความยากลำบากทางจริยธรรมของเคสจำลองนี้อย่างเจาะลึก เพื่อกระตุ้นสมรรถนะการสะท้อนคิด..." class="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:ring-1 focus:ring-primary-500 outline-none leading-relaxed"></textarea>
+                        </div>
+                        <div class="flex justify-end gap-2 pt-1">
+                            <button onclick="clearScenarioForm()" class="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-600 rounded-lg text-xs font-bold transition">ล้างข้อมูล</button>
+                            <button onclick="saveScenarioConfig()" class="px-4 py-1.5 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-xs font-bold shadow transition flex items-center gap-1">
+                                <i class="fa-solid fa-floppy-disk"></i> <span id="btn-save-scenario-text">บันทึกเคส</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Current Scenarios List Table -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-slate-600">รายการสถานการณ์ในระบบปัจจุบัน</label>
+                        <div id="admin-scenarios-config-list" class="space-y-2 max-h-[250px] overflow-y-auto pr-1">
+                            <!-- Populated dynamically by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Rubrics Details Config Manager -->
+                <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
+                    <div class="border-b border-slate-100 pb-3 flex justify-between items-center">
+                        <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-primary-500"></i> ปรับแต่งหัวข้อเกณฑ์รูบริกประเมิน (SMILE-3M Rubrics)
+                        </h3>
+                        <button onclick="triggerResetRubricsToDefault()" class="text-xs text-rose-600 hover:text-rose-800 font-semibold flex items-center gap-1">
+                            <i class="fa-solid fa-arrow-rotate-left"></i> คืนค่าเริ่มต้นรูบริก
+                        </button>
+                    </div>
+
+                    <p class="text-xs text-slate-500 leading-relaxed bg-amber-50 border border-amber-100 p-3 rounded-lg">
+                        <i class="fa-solid fa-circle-info text-amber-600 mr-1"></i> ท่านสามารถแก้ไขหัวข้อ คำถามนำประเมินตนเอง และคำแนะนำหลักของกรรมการตรวจสำหรับทั้ง 6 ตัวแปร โดยจะมีผลลัพธ์ครอบคลุมทั้งระบบทันที
+                    </p>
+
+                    <!-- Scrollable configuration of 6 components -->
+                    <div id="admin-rubrics-config-list" class="space-y-4 max-h-[480px] overflow-y-auto pr-2">
+                        <!-- Populated dynamically by JS -->
+                    </div>
+
+                    <div class="flex justify-end pt-2 border-t border-slate-100">
+                        <button onclick="saveRubricsConfig()" class="px-6 py-2.5 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white rounded-xl text-xs font-bold shadow transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-check-double"></i> บันทึกข้อความเกณฑ์รูบริกทั้งหมด
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer of UI -->
+    <footer class="bg-slate-900 text-slate-400 py-6 border-t border-slate-800 text-xs text-center">
+        <p>ระบบ SMILE-3M LMS คณะกรรมการบริหารจัดการจริยธรรมทางการพยาบาล ประจำปีงบประมาณ ๒๕๖๙</p>
+        <p class="mt-1 text-slate-500">&copy; 2026 Nursing Ethical Reflection Portal. สงวนลิขสิทธิ์.</p>
+    </footer>
+
+    <!-- Simple Custom Toast Alert System (Avoid standard alert()) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 space-y-2 z-50 pointer-events-none">
+        <!-- Dynamically injected toasts go here -->
+    </div>
+
+    <!-- Custom Dialog Modal (Avoid standard confirm() window) -->
+    <div id="custom-confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 transform scale-95 transition-all duration-200">
+            <div class="flex items-start gap-4">
+                <div class="bg-amber-100 text-amber-600 w-10 h-10 rounded-full flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                </div>
+                <div class="space-y-1">
+                    <h4 class="font-bold text-slate-900 text-sm" id="modal-confirm-title">ยืนยันการทำรายการ</h4>
+                    <p class="text-xs text-slate-500 leading-relaxed" id="modal-confirm-message">ต้องการดำเนินการต่อใช่หรือไม่? การกระทำนี้ไม่สามารถย้อนกลับได้</p>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 mt-6 pt-3 border-t border-slate-100">
+                <button id="btn-modal-cancel" class="px-4 py-2 border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-bold rounded-xl transition">
+                    ยกเลิก
+                </button>
+                <button id="btn-modal-confirm" class="px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl transition">
+                    ยืนยันการลบ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        
+        // Define Application State Keys in LocalStorage
+        const APP_STATE_KEY = "SMILE_3M_LMS_STATE_V2";
+        const SCENARIOS_STATE_KEY = "SMILE_3M_SCENARIOS_V2";
+        const RUBRICS_STATE_KEY = "SMILE_3M_RUBRICS_V2";
+        
+        // Default Core Scenarios (Baseline Factory Data)
+        const FACTORY_SCENARIOS = [
+            {
+                id: 1,
+                code: "SCN-69-01",
+                title: "การขอกลับบ้านโดยไม่ปฏิบัติตามคำแนะนำแพทย์ (Autonomy vs Beneficence)",
+                desc: "ผู้ป่วยสิทธิบัตรทองอายุ 45 ปี ประสบอุบัติเหตุกระดูกหักซับซ้อน ได้รับการดูแลช่วยเหลือเบื้องต้นในตึกฉุกเฉิน แต่ผู้ป่วยยืนกรานอย่างเด็ดขาดขอกลับบ้านโดยไม่ประสงค์รักษาตัวต่อโรงพยาบาล เนื่องจากความกังวลอย่างสูงต่อภาระค่าใช้จ่ายในการเดินทางของญาติและไม่มีคนเฝ้าไข้ ในขณะที่สัญญาณชีพเสี่ยงต่อภาวะช็อกสูงมาก"
+            },
+            {
+                id: 2,
+                code: "SCN-69-02",
+                title: "การเผยแพร่เรื่องราวผู้ป่วยผ่านโซเชียลมีเดียเพื่อขอความช่วยเหลือ (Confidentiality vs Compassion)",
+                desc: "พยาบาลวิชาชีพคนหนึ่งพบเห็นเด็กชายวัย 3 ขวบเข้ามารักษาด้วยโรคเรื้อรังที่ขาดแคลนทุนทรัพย์อย่างหนัก ด้วยความมีจิตเมตตาอย่างยิ่ง เธอจึงทำการแชร์รูปภาพของเด็กขณะอยู่บนเตียงคนไข้ลงเฟซบุ๊กส่วนตัวเพื่อเปิดรับบริจาคเงินช่วยเหลือ โดยญาติผู้ป่วยยินยอมเป็นวาจา แต่ผู้รับบริการท่านอื่นที่อยู่เตียงข้างเคียงถ่ายวิดีโอพยาบาลนำไปร้องเรียน"
+            },
+            {
+                id: 3,
+                code: "SCN-69-03",
+                title: "สิทธิ์การรับบริการฉุกเฉินและลำดับคิวตรวจในตึกอุบัติเหตุ (Justice vs VIP Priority)",
+                desc: "ผู้ป่วยสูงอายุรายหนึ่งอาการหายใจเหนื่อยหอบฉับพลันมารับการตรวจที่ห้องฉุกเฉิน ขณะทำการคัดกรองมีญาติของข้าราชการระดับสูงในท้องที่เดินพาบิดาผู้มีภาวะความดันโลหิตปกติมาขอรับการตรวจทันที โดยอ้างสิทธิ์รู้จักผู้บริหารสูงสุดของโรงพยาบาลและพูดข่มขู่พยาบาลคัดกรองเชิงลบ"
+            }
+        ];
+
+        // Default Self-Assessment and Evaluator Rubrics Factory config (Baseline Factory Data)
+        const FACTORY_RUBRIC_CONFIG = [
+            { id: "s", category: "S: Situation", text: "ฉันแยกแยะและระบุประเด็นขัดแย้งทางจริยธรรมในสถานการณ์นี้ออกจากปัญหาทั่วไปได้คมชัด", guide: "คีย์หลัก: ค้นพบและแยกปัญหาจริยธรรมออกจากระเบียบงานทั่วไปอย่างประจักษ์ชัด" },
+            { id: "m", category: "M: Moral Principle", text: "ฉันเลือกหลักจริยธรรม จรรยาบรรณวิชาชีพพยาบาล หรือกฎหมายมาเชื่อมโยงอ้างอิงได้อย่างเหมาะสมถูกต้อง", guide: "คีย์หลัก: อ้างอิงพยัญชนะพ.ร.บ. สิทธิ์คนไข้ หรือเกณฑ์พยาบาลสากล" },
+            { id: "i", category: "I: Insight & Feeling", text: "ฉันวิเคราะห์ความรู้สึกและเข้าใจผลกระทบของทุกฝ่ายอย่างเท่าเทียมและรอบด้าน (ตนเอง, ผู้ป่วย, ทีมงาน)", guide: "คีย์หลัก: ตระหนักรู้ความรู้สึก ความลำบากใจ และมิติคู่ขนานรอบข้าง" },
+            { id: "l", category: "L: Learning", text: "ฉันอธิบายข้อคิดใหม่หรือองค์ความรู้เชิงจริยธรรมที่ส่งเสริมการเติบโตและการพัฒนาในชีวิตการทำงานพยาบาล", guide: "คีย์หลัก: การวิเคราะห์บทเรียนใหม่ที่แปรเปลี่ยนพฤติกรรม" },
+            { id: "e", category: "E: Evaluation", text: "ฉันระบุแผนปฏิบัติงานและแนวคิดปรับปรุงตนเองในอนาคตที่สามารถลงมือทำได้อย่างเป็นรูปธรรม", guide: "คีย์หลัก: นำเสนอทางเลือกและขั้นตอนปฏิบัติที่มีความเป็นไปได้จริง" },
+            { id: "m3", category: "3M: Alignment", text: "ฉันนำแนวปฏิบัติ 3 ด้านมาใช้วางแผนได้อย่างลงตัว ได้แก่ มิติทางความคิด (Mind) การพูดสื่อสาร (Mouth) และการลงมือปฏิบัติพยาบาล (Muscle)", guide: "คีย์หลัก: ผนึก Mind (สติ) Mouth (คำพูดเชิงบวก) Muscle (ปฏิบัติการพยาบาล)" }
+        ];
+
+        // Baseline Mock Submission responses
+        const BASELINE_SUBMISSIONS = [
+            {
+                id: "sub-101",
+                nurseName: "พว.มัทนา แสนทวี",
+                department: "อุบัติเหตุและฉุกเฉิน (ER)",
+                scenarioId: 1,
+                answers: {
+                    s: "ปัญหาสำคัญคือความขัดแย้งในคุณค่าทางวิชาชีพ ระหว่างการเคารพเจตจำนงอิสระของผู้ป่วย (Autonomy) และหน้าที่ในการช่วยรักษาสุขภาพและความปลอดภัย (Beneficence) และความกังวลเรื่องปัญหาการเงินของครอบครัวผู้ป่วยครับ",
+                    m: "ขัดต่อจรรยาบรรณพยาบาลวิชาชีพว่าด้วยเรื่องการรับฟังและเคารพการตัดสินใจของผู้รับบริการ แต่เนื่องจากสัญญาณชีพไม่ปลอดภัย พยาบาลต้องใช้ข้อระเบียบการปฏิเสธการรักษาที่ผู้ป่วยได้รับข้อมูลครบถ้วน (Informed Refusal) เพื่อความมั่นใจ",
+                    i: "ตัวคนไข้เองหวาดกลัวเรื่องเงินมาก จึงพยายามปฏิเสธทุกสิ่ง ญาติกังวลเรื่องไม่มีรถเฝ้าไข้ พยาบาลหน้างานมีความกดดันสูงมากในการรักษาชีวิตและกลัวเรื่องกฎหมายการฟ้องร้องหากผู้ป่วยเสียชีวิตภายนอก",
+                    l: "ได้เรียนรู้ว่าพยาบาลไม่ได้ทำหน้าที่รักษาโรคเพียงอย่างเดียว แต่ต้องมองมิติเศรษฐานะ สังคม และสวัสดิการของผู้รับบริการควบคู่กันไป การขัดขืนด้วยอารมณ์ไม่ได้ช่วยให้คนไข้อยู่ต่อแต่เป็นการแก้ปัญหาเชิงระบบร่วมกับทีมสังคมสงเคราะห์ต่างหาก",
+                    e: "Mind: วางใจเป็นกลางและระลึกถึงความทุกข์ใจของผู้ป่วย\nMouth: ใช้คำพูดอย่างเข้าใจว่า 'พยาบาลทราบค่ะว่ากังวลเรื่องเงิน แต่อยากให้ปลอดภัยก่อน' \nMuscle: ประสานงานกับฝ่ายสังคมสงเคราะห์ทันที ดึงสิทธิ์ช่วยรถรับส่งหรือช่วยเหลกองทุนเฉพาะกิจหน้างาน พร้อทำบันทึกและประเมินร่วมกันในทีม"
+                },
+                selfScores: [4, 4, 3, 4, 3, 4], // S, M, I, L, E, M3 (Sum = 22)
+                evaluatorScores: [4, 3, 3, 4, 3, 3], // Sum = 20 (Evaluated)
+                feedback: "ผลงานดีเยี่ยมมากค่ะ สะท้อนมุมมองที่ครบครันทั้งในแง่หลักการ และการนำไปประยุกต์ปฏิบัติจริงกับทีมสังคมสงเคราะห์ได้อย่างเป็นระบบ",
+                evaluatedBy: "พว.สายใจ แสนรัก (หัวหน้างานการพยาบาล)",
+                evaluatedAt: "2026-06-25T10:30:00.000Z",
+                status: "evaluated"
+            },
+            {
+                id: "sub-102",
+                nurseName: "พว.กรวิชญ์ บูรณศิลป์",
+                department: "หอผู้ป่วยวิกฤต (ICU)",
+                scenarioId: 2,
+                answers: {
+                    s: "สถานการณ์เกี่ยวข้องกับการเปิดเผยข้อมูลความลับผู้ป่วย (Confidentiality) เทียบกับความเห็นใจรักผู้ป่วยและต้องการหาเงินมาสมทบทุนรักษา (Compassion) โดยไม่ได้ตระหนักถึงกฎหมายสิทธิเด็กและสิทธิ์ความรอบคอบความเป็นส่วนตัวในการดูแลรักษาพยาบาล",
+                    m: "ขัดต่อพ.ร.บ. สุขภาพแห่งชาติเรื่องการเปิดเผยความลับผู้รับบริการ และพ.ร.บ.คุ้มครองเด็ก รวมถึงแนวปฏิบัติคณะกรรมการวิชาชีพพยาบาลในสื่อสังคมออนไลน์ ถึงแม้จะได้รับคำยินยอมด้วยวาจาแต่การไม่มีลายลักษณ์อักษรเป็นความสุ่มเสี่ยงร้ายแรงทางจริยธรรม",
+                    i: "พยาบาลทำด้วยเจตนาดีบริสุทธิ์เพื่อช่วยเด็ก แต่ละละเลยความปลอดภัยและเกียรติยศวิชาชีพ ญาติเด็กตระหนักแต่ไม่เข้าใจกฎหมายอย่างถ่องแท้ ผู้รับบริการท่านอื่นที่ถ่ายคลิปมีสิทธิ์กังวลว่าพื้นที่ภายในห้องตรวจจะไม่เป็นส่วนตัว",
+                    l: "เรียนรู้ว่า 'ความหวังดี' ต้องมี 'ขอบเขตทางจริยธรรมวิชาชีพพยาบาล' และกฎระเบียบกฎหมายรองรับความปลอดภัย การเปิดเผยข้อมูลเด็กไม่ว่าประเด็นใดต้องไม่กระทำผ่านช่องทางบุคคลวิชาชีพเป็นอันขาด",
+                    e: "Mind: ละทิ้งอัตตาว่าเราทำดีและยึดถือระเบียบเป็นสำคัญ\nMouth: ขออภัยผู้มีส่วนเกี่ยวข้อง ชี้แจงเหตุผลและถอดรูปแชร์ทันทีเชิงนิ่งและสร้างความสุภาพเรียบร้อย\nMuscle: ลบรูปและแจ้งทีมบริหารองค์กรเพื่อแก้ไขข้อบกพร่อง วางระบบรับสปอนเซอร์ของโรงพยาบาลโดยตรงที่ไม่ละเมิดสิทธิ์ผู้ป่วย"
+                },
+                selfScores: [3, 3, 3, 3, 3, 3], // Sum = 18
+                evaluatorScores: [3, 3, 3, 3, 3, 3], // Sum = 18 (Evaluated)
+                feedback: "เขียนทบทวนได้อย่างตรงประเด็นและยอมรับข้อผิดพลาดอย่างจริงใจตามแนวทาง 3M ชื่นชมที่เข้าใจมิติของพฤติกรรมการเป็นพยาบาลวิชาชีพทางสังคมออนไลน์เป็นอย่างดี",
+                evaluatedBy: "พว.สายใจ แสนรัก (หัวหน้างานการพยาบาล)",
+                evaluatedAt: "2026-06-25T11:15:00.000Z",
+                status: "evaluated"
+            },
+            {
+                id: "sub-103",
+                nurseName: "พว.อุษณีย์ สุขสำราญ",
+                department: "OPD กุมารเวชกรรม",
+                scenarioId: 3,
+                answers: {
+                    s: "ปัญหาระหว่างสิทธิ์ลำดับคิวรับบริการจริยธรรมอย่างเสมอภาคเท่าเทียมตามพฤติกรรมรอยแผลโรคฉุกเฉิน (Justice) กับสิทธิ์สิทธิพิเศษความช่วยเหลือแก่เครือข่ายความสัมพันธ์ผู้มีอิทธิพลท้องถิ่น (VIP priority) ที่กดดันขู่ฟ้อง",
+                    m: "ยึดหลัก Justice พยาบาลต้องจัดสิทธิ์บริการตามเกณฑ์อาการเจ็บป่วยของผู้ป่วยเป็นสำคัญ (Triage เกณฑ์คัดแยกฉุกเฉิน) มากกว่าปัจจัยสถานะทางสังคม",
+                    i: "ตัวผู้ป่วยสูงอายุรู้สึกเหนื่อยล้าทรมานและต้องการตรวจด่วน ญาติผู้มีอำนาจรู้สึกสำคัญในพื้นที่และต้องการการตอบสนองที่ด่วน พยาบาลผู้ตรวจรู้สึกถูกคุกคาม กดดัน แต่ยังต้องพยายามคงสติในการรักษาลำดับที่ถูกต้อง",
+                    l: "การเผชิญหน้าอารมณ์จำเป็นต้องมีข้ออ้างอิงและแนวทางความปลอดภัยในตึกอย่างชัดเจน พยาบาลต้องไม่ตัดสินใจเพียงคนเดียวแต่ใช้ความช่วยเหลือของทีมหัวหน้าเวรและระเบียบสากลปกป้องและตัดสินใจ",
+                    e: "Mind: วางใจเป็นกลาง ยึดถือความปลอดภัยของผู้ป่วยตามเกณฑ์คัดกรอง\nMouth: พูดคุยอย่างไพเราะ ยืนยันเกณฑ์การตรวจอย่างมีมาตรฐานแก่ญาติผู้มีอำนาจ\nMuscle: ประสานงานกับพยาบาลคัดกรองร่วมตรวจสอบสิทธิ์และพาแพทย์เวรแจ้งย้ำผู้ป่วยด้วยมาตรฐานเดียวกัน"
+                },
+                selfScores: [4, 4, 4, 3, 3, 4], // Sum = 22
+                evaluatorScores: [], // Pending evaluation
+                feedback: "",
+                evaluatedBy: "",
+                evaluatedAt: "",
+                status: "pending"
+            }
+        ];
+
+        // Runtime variables synced to localStorage
+        let submissions = [];
+        let scenarios = [];
+        let rubrics = [];
+
+        // App navigation pointers
+        let activeSubmissionId = null;
+        let selectedScenarioId = 1;
+
+        // On Load Page Initialization
+        window.onload = function() {
+            // 1. Initial Load of Scenarios
+            const savedScenarios = localStorage.getItem(SCENARIOS_STATE_KEY);
+            if (savedScenarios) {
+                try {
+                    scenarios = JSON.parse(savedScenarios);
+                } catch (e) {
+                    scenarios = [...FACTORY_SCENARIOS];
+                }
+            } else {
+                scenarios = [...FACTORY_SCENARIOS];
+                localStorage.setItem(SCENARIOS_STATE_KEY, JSON.stringify(scenarios));
+            }
+
+            // 2. Initial Load of Rubric Configuration
+            const savedRubrics = localStorage.getItem(RUBRICS_STATE_KEY);
+            if (savedRubrics) {
+                try {
+                    rubrics = JSON.parse(savedRubrics);
+                } catch (e) {
+                    rubrics = [...FACTORY_RUBRIC_CONFIG];
+                }
+            } else {
+                rubrics = [...FACTORY_RUBRIC_CONFIG];
+                localStorage.setItem(RUBRICS_STATE_KEY, JSON.stringify(rubrics));
+            }
+
+            // 3. Initial Load of Submissions State
+            const savedState = localStorage.getItem(APP_STATE_KEY);
+            if (savedState) {
+                try {
+                    submissions = JSON.parse(savedState);
+                } catch (e) {
+                    submissions = [...BASELINE_SUBMISSIONS];
+                }
+            } else {
+                submissions = [...BASELINE_SUBMISSIONS];
+                localStorage.setItem(APP_STATE_KEY, JSON.stringify(submissions));
+            }
+
+            // Render Dynamic UI Layouts
+            renderSystemComponents();
+
+            // Set to default active scenario (safeguarded if deleted)
+            if (scenarios.length > 0) {
+                selectScenario(scenarios[0].id);
+            }
+
+            // Initialize default tab role to Nurse
+            switchRole('nurse');
+        };
+
+        // Main function to populate dynamic components on state updates
+        function renderSystemComponents() {
+            renderScenarioList();
+            renderScenarioDetails();
+            buildNurseSelfAssessmentQuestions();
+            buildEvaluatorRubricsQuestions();
+            
+            // Re-render config forms and tables
+            renderAdminScenariosConfigList();
+            renderAdminRubricsConfigList();
+            updateLabelAndHeaders();
+        }
+
+        // Updates all UI labels dynamically based on admin customized rubrics category headers
+        function updateLabelAndHeaders() {
+            rubrics.forEach(rub => {
+                const label = document.getElementById(`label-${rub.id}-category`);
+                if (label) {
+                    label.innerText = rub.category;
+                }
+                const viewTitle = document.getElementById(`view-${rub.id}-title`);
+                if (viewTitle) {
+                    viewTitle.innerText = rub.category;
+                }
+                const cell = document.getElementById(`self-cell-${rub.id}`);
+                if (cell) {
+                    const shortName = rub.category.split(':')[0] || rub.id.toUpperCase();
+                    cell.innerHTML = `${shortName}: <span id="self-${rub.id}-val">0</span>`;
+                }
+            });
+        }
+
+        // Swaps core application roles (Nurse / Evaluator / Admin)
+        function switchRole(role) {
+            document.getElementById('section-nurse').classList.add('hidden');
+            document.getElementById('section-evaluator').classList.add('hidden');
+            document.getElementById('section-admin').classList.add('hidden');
+
+            const tabs = document.querySelectorAll('.role-tab');
+            tabs.forEach(tab => {
+                tab.className = "role-tab px-4 py-2 rounded-lg text-sm font-medium transition duration-150 ease-in-out flex items-center gap-2 text-primary-100 hover:text-white hover:bg-primary-700/50";
+            });
+
+            if (role === 'nurse') {
+                document.getElementById('section-nurse').classList.remove('hidden');
+                document.getElementById('tab-nurse').className = "role-tab px-4 py-2 rounded-lg text-sm font-medium transition duration-150 ease-in-out flex items-center gap-2 bg-white text-primary-800 shadow-sm";
+            } else if (role === 'evaluator') {
+                document.getElementById('section-evaluator').classList.remove('hidden');
+                document.getElementById('tab-evaluator').className = "role-tab px-4 py-2 rounded-lg text-sm font-medium transition duration-150 ease-in-out flex items-center gap-2 bg-white text-primary-800 shadow-sm";
+                renderSubmissionList();
+            } else if (role === 'admin') {
+                document.getElementById('section-admin').classList.remove('hidden');
+                document.getElementById('tab-admin').className = "role-tab px-4 py-2 rounded-lg text-sm font-medium transition duration-150 ease-in-out flex items-center gap-2 bg-white text-primary-800 shadow-sm";
+                switchAdminSubTab('dashboard'); // Default sub-tab
+            }
+        }
+
+        // Admin subtab navigation controller
+        function switchAdminSubTab(tabName) {
+            document.getElementById('admin-subview-dashboard').classList.add('hidden');
+            document.getElementById('admin-subview-table').classList.add('hidden');
+            document.getElementById('admin-subview-config').classList.add('hidden');
+
+            const subtabs = [
+                { id: 'dashboard', el: document.getElementById('admin-subtab-dashboard') },
+                { id: 'table', el: document.getElementById('admin-subtab-table') },
+                { id: 'config', el: document.getElementById('admin-subtab-config') }
+            ];
+
+            subtabs.forEach(tab => {
+                if (tab.id === tabName) {
+                    tab.el.className = "px-5 py-2.5 text-xs font-bold rounded-lg transition-all duration-150 flex items-center gap-2 bg-primary-600 text-white shadow-sm";
+                } else {
+                    tab.el.className = "px-5 py-2.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-800 hover:bg-slate-50 transition-all duration-150 flex items-center gap-2";
+                }
+            });
+
+            if (tabName === 'dashboard') {
+                document.getElementById('admin-subview-dashboard').classList.remove('hidden');
+                renderAdminDashboard();
+            } else if (tabName === 'table') {
+                document.getElementById('admin-subview-table').classList.remove('hidden');
+                renderAdminTable();
+            } else if (tabName === 'config') {
+                document.getElementById('admin-subview-config').classList.remove('hidden');
+                clearScenarioForm();
+                renderAdminScenariosConfigList();
+                renderAdminRubricsConfigList();
+            }
+        }
+
+        // Select active scenario in nurse view
+        function selectScenario(id) {
+            selectedScenarioId = id;
+            const buttons = document.querySelectorAll('.scenario-btn');
+            buttons.forEach(btn => {
+                btn.className = "scenario-btn w-full text-left p-3.5 rounded-xl border border-slate-100 bg-slate-50 text-slate-700 hover:bg-slate-100 transition flex justify-between items-center text-xs font-semibold";
+            });
+
+            const activeBtn = document.getElementById(`scenario-btn-${id}`);
+            if (activeBtn) {
+                activeBtn.className = "scenario-btn w-full text-left p-3.5 rounded-xl border border-primary-100 bg-primary-50/50 text-primary-900 transition flex justify-between items-center text-xs font-bold ring-1 ring-primary-500/10";
+            }
+
+            renderScenarioDetails();
+        }
+
+        // Builds DOM element sidebar lists for nurse scenarios
+        function renderScenarioList() {
+            const container = document.getElementById('scenario-list');
+            container.innerHTML = "";
+            
+            if (scenarios.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-4 text-slate-400 text-xs">
+                        <i class="fa-regular fa-folder-open text-2xl block mb-1"></i> ไม่มีโจทย์ในระบบ
+                    </div>
+                `;
+                return;
+            }
+
+            scenarios.forEach(scn => {
+                const btn = document.createElement('button');
+                btn.id = `scenario-btn-${scn.id}`;
+                btn.onclick = () => selectScenario(scn.id);
+                btn.className = "scenario-btn w-full text-left p-3.5 rounded-xl border border-slate-100 bg-slate-50 text-slate-700 hover:bg-slate-100 transition flex justify-between items-center text-xs font-semibold";
+                btn.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <i class="fa-regular fa-file-lines text-primary-600 text-sm"></i>
+                        <span class="truncate max-w-[170px]">${scn.title}</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        // Populate selected scenario context details
+        function renderScenarioDetails() {
+            const activeScn = scenarios.find(s => s.id === selectedScenarioId);
+            if (activeScn) {
+                document.getElementById('scenario-code').innerText = activeScn.code;
+                document.getElementById('scenario-title').innerText = activeScn.title;
+                document.getElementById('scenario-desc').innerText = activeScn.desc;
+            } else if (scenarios.length > 0) {
+                // Fail-safe to point to first available
+                selectScenario(scenarios[0].id);
+            } else {
+                document.getElementById('scenario-code').innerText = "--";
+                document.getElementById('scenario-title').innerText = "โปรดกำหนดโจทย์ในระบบ";
+                document.getElementById('scenario-desc').innerText = "ไม่มีโจทย์สถานการณ์จำลองที่เปิดใช้งานในระบบ กรุณาเข้าโหมดผู้ดูแลเพื่อทำการเพิ่มโจทย์ใหม่...";
+            }
+        }
+
+        // Build nurse self-assessment question list dynamically
+        function buildNurseSelfAssessmentQuestions() {
+            const container = document.getElementById('self-assessment-questions');
+            container.innerHTML = "";
+
+            rubrics.forEach(q => {
+                const qDiv = document.createElement('div');
+                qDiv.className = "p-4 rounded-xl bg-slate-50 border border-slate-150/70 space-y-2";
+                qDiv.innerHTML = `
+                    <div class="flex justify-between items-start gap-4">
+                        <div>
+                            <span class="text-xs font-bold text-primary-700 block">${q.category}</span>
+                            <span class="text-xs text-slate-600 leading-relaxed">${q.text}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-slate-200/50 mt-1">
+                        <span class="text-[10px] text-slate-400 font-medium italic">โปรดประเมินตนเอง:</span>
+                        <div class="flex gap-4">
+                            <label class="flex items-center gap-1 cursor-pointer text-xs font-semibold text-slate-600">
+                                <input type="radio" name="self-q-${q.id}" value="4" checked class="accent-primary-600"> ๔ (ดีมาก)
+                            </label>
+                            <label class="flex items-center gap-1 cursor-pointer text-xs font-semibold text-slate-600">
+                                <input type="radio" name="self-q-${q.id}" value="3" class="accent-primary-600"> ๓ (ดี)
+                            </label>
+                            <label class="flex items-center gap-1 cursor-pointer text-xs font-semibold text-slate-600">
+                                <input type="radio" name="self-q-${q.id}" value="2" class="accent-primary-600"> ๒ (พอใช้)
+                            </label>
+                            <label class="flex items-center gap-1 cursor-pointer text-xs font-semibold text-slate-600">
+                                <input type="radio" name="self-q-${q.id}" value="1" class="accent-primary-600"> ๑ (ปรับปรุง)
+                            </label>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(qDiv);
+            });
+        }
+
+        // Build evaluator criteria rubric questionnaire dynamically
+        function buildEvaluatorRubricsQuestions() {
+            const container = document.getElementById('evaluator-rubric-questions');
+            container.innerHTML = "";
+
+            rubrics.forEach(q => {
+                const qDiv = document.createElement('div');
+                qDiv.className = "p-3 rounded-xl bg-slate-50 border border-slate-200/50 space-y-1.5";
+                
+                qDiv.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <span class="text-xs font-bold text-slate-700 block">${q.category}</span>
+                        <span class="text-[10px] text-primary-700 font-semibold bg-primary-100/50 px-1.5 py-0.5 rounded-md" id="live-eval-q-${q.id}-badge">๓ คะแนน</span>
+                    </div>
+                    <p class="text-[10px] text-slate-400 leading-snug">${q.guide}</p>
+                    <div class="flex items-center justify-between pt-1 border-t border-slate-200/40 mt-1">
+                        <span class="text-[9px] text-slate-400 italic">เลือกประเมิน:</span>
+                        <div class="flex gap-3">
+                            <label class="flex items-center gap-1 cursor-pointer text-[11px] font-semibold text-slate-600">
+                                <input type="radio" name="eval-q-${q.id}" value="4" onchange="updateLiveEvalScore()" class="accent-primary-600"> ๔ (ดีมาก)
+                            </label>
+                            <label class="flex items-center gap-1 cursor-pointer text-[11px] font-semibold text-slate-600">
+                                <input type="radio" name="eval-q-${q.id}" value="3" checked onchange="updateLiveEvalScore()" class="accent-primary-600"> ๓ (ดี)
+                            </label>
+                            <label class="flex items-center gap-1 cursor-pointer text-[11px] font-semibold text-slate-600">
+                                <input type="radio" name="eval-q-${q.id}" value="2" onchange="updateLiveEvalScore()" class="accent-primary-600"> ๒ (พอใช้)
+                            </label>
+                            <label class="flex items-center gap-1 cursor-pointer text-[11px] font-semibold text-slate-600">
+                                <input type="radio" name="eval-q-${q.id}" value="1" onchange="updateLiveEvalScore()" class="accent-primary-600"> ๑ (ปรับปรุง)
+                            </label>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(qDiv);
+            });
+            updateLiveEvalScore();
+        }
+
+        // Live updating evaluated score sum
+        function updateLiveEvalScore() {
+            let sum = 0;
+            rubrics.forEach(q => {
+                const checkedRadio = document.querySelector(`input[name="eval-q-${q.id}"]:checked`);
+                const selectedVal = checkedRadio ? parseInt(checkedRadio.value) : 3;
+                sum += selectedVal;
+                const badge = document.getElementById(`live-eval-q-${q.id}-badge`);
+                if (badge) badge.innerText = `${selectedVal} คะแนน`;
+            });
+            document.getElementById('evaluator-live-score').innerText = sum;
+        }
+
+        // Custom notification toast alerts helper
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `p-4 rounded-xl shadow-lg border text-xs font-semibold flex items-center gap-3 transition transform duration-300 translate-y-5 opacity-0 pointer-events-auto bg-white`;
+            
+            let colorClasses = '';
+            let icon = '';
+            if (type === 'success') {
+                colorClasses = 'border-emerald-200 text-emerald-800 bg-emerald-50';
+                icon = '<i class="fa-solid fa-circle-check text-emerald-500 text-lg"></i>';
+            } else if (type === 'warning') {
+                colorClasses = 'border-amber-200 text-amber-800 bg-amber-50';
+                icon = '<i class="fa-solid fa-circle-exclamation text-amber-500 text-lg"></i>';
+            } else {
+                colorClasses = 'border-rose-200 text-rose-800 bg-rose-50';
+                icon = '<i class="fa-solid fa-circle-xmark text-rose-500 text-lg"></i>';
+            }
+
+            toast.innerHTML = `
+                ${icon}
+                <div class="flex-grow">${message}</div>
+                <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+            `;
+            toast.className += ` ${colorClasses}`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-5', 'opacity-0');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-5', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // Modular custom confirm modal execution callback
+        function showCustomConfirm(title, message, onConfirm, actionBtnText = "ยืนยัน") {
+            const modal = document.getElementById('custom-confirm-modal');
+            document.getElementById('modal-confirm-title').innerText = title;
+            document.getElementById('modal-confirm-message').innerText = message;
+            
+            const confirmBtn = document.getElementById('btn-modal-confirm');
+            confirmBtn.innerText = actionBtnText;
+            
+            modal.classList.remove('hidden');
+
+            // Override click listeners to prevent duplicates
+            const newConfirmBtn = confirmBtn.cloneNode(true);
+            confirmBtn.parentNode.replaceChild(newConfirmBtn, confirmBtn);
+            
+            const cancelBtn = document.getElementById('btn-modal-cancel');
+            const newCancelBtn = cancelBtn.cloneNode(true);
+            cancelBtn.parentNode.replaceChild(newCancelBtn, cancelBtn);
+
+            newConfirmBtn.addEventListener('click', () => {
+                modal.classList.add('hidden');
+                onConfirm();
+            });
+
+            newCancelBtn.addEventListener('click', () => {
+                modal.classList.add('hidden');
+            });
+        }
+
+        // Reset nurse response entry sheets
+        function resetNurseForm() {
+            document.getElementById('ans-s').value = "";
+            document.getElementById('ans-m').value = "";
+            document.getElementById('ans-i').value = "";
+            document.getElementById('ans-l').value = "";
+            document.getElementById('ans-e').value = "";
+            buildNurseSelfAssessmentQuestions();
+            showToast("ล้างข้อมูลเรียบร้อยแล้ว เริ่มต้นเขียนใหม่ได้เลยค่ะ", "warning");
+        }
+
+        // Submit reflection logs to backend local storage
+        function submitNurseReflection() {
+            if (scenarios.length === 0) {
+                showToast("ไม่สามารถส่งรายงานได้เนื่องจากไม่มีโจทย์สถานการณ์จำลองเปิดใช้ในระบบขณะนี้", "error");
+                return;
+            }
+
+            const nurseName = document.getElementById('nurse-name').value.trim();
+            const dept = document.getElementById('nurse-dept').value;
+            const ansS = document.getElementById('ans-s').value.trim();
+            const ansM = document.getElementById('ans-m').value.trim();
+            const ansI = document.getElementById('ans-i').value.trim();
+            const ansL = document.getElementById('ans-l').value.trim();
+            const ansE = document.getElementById('ans-e').value.trim();
+
+            if (!nurseName || !ansS || !ansM || !ansI || !ansL || !ansE) {
+                showToast("กรุณากรอกข้อมูลพยาบาล และบทบันทึกการสะท้อนคิดให้ครบถ้วนทุกช่องเพื่อความปลอดภัยในการบันทึก", "error");
+                return;
+            }
+
+            const selfScores = [];
+            rubrics.forEach(q => {
+                const radio = document.querySelector(`input[name="self-q-${q.id}"]:checked`);
+                selfScores.push(radio ? parseInt(radio.value) : 3);
+            });
+
+            const newSubmission = {
+                id: "sub-" + Date.now(),
+                nurseName: nurseName,
+                department: dept,
+                scenarioId: selectedScenarioId,
+                answers: { s: ansS, m: ansM, i: ansI, l: ansL, e: ansE },
+                selfScores: selfScores,
+                evaluatorScores: [],
+                feedback: "",
+                evaluatedBy: "",
+                evaluatedAt: "",
+                status: "pending"
+            };
+
+            submissions.push(newSubmission);
+            localStorage.setItem(APP_STATE_KEY, JSON.stringify(submissions));
+
+            showToast("ส่งบันทึกการสะท้อนคิดและประเมินตนเองสำเร็จแล้ว! ระบบได้นำส่งหัวหน้าหอพยาบาลเรียบร้อย", "success");
+            
+            // Clear writing fields
+            document.getElementById('ans-s').value = "";
+            document.getElementById('ans-m').value = "";
+            document.getElementById('ans-i').value = "";
+            document.getElementById('ans-l').value = "";
+            document.getElementById('ans-e').value = "";
+
+            setTimeout(() => {
+                switchRole('evaluator');
+            }, 1000);
+        }
+
+        // Render submissions within evaluator panel
+        function renderSubmissionList() {
+            const container = document.getElementById('submissions-container');
+            const searchVal = document.getElementById('search-submissions').value.toLowerCase().trim();
+
+            const pendingCount = submissions.filter(s => s.status === 'pending').length;
+            const gradedCount = submissions.filter(s => s.status === 'evaluated').length;
+
+            document.getElementById('pending-badge').innerHTML = `<i class="fa-regular fa-clock"></i> รอตรวจ ${pendingCount} รายการ`;
+            document.getElementById('graded-badge').innerHTML = `<i class="fa-regular fa-circle-check"></i> ตรวจแล้ว ${gradedCount} รายการ`;
+
+            container.innerHTML = "";
+
+            const filtered = submissions.filter(s => {
+                return s.nurseName.toLowerCase().includes(searchVal) || s.department.toLowerCase().includes(searchVal);
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-slate-400 text-xs">
+                        <i class="fa-solid fa-magnifying-glass text-2xl mb-1 block text-slate-300"></i> ไม่พบรายการที่ตรงกับผลการค้นหา
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(sub => {
+                const card = document.createElement('div');
+                const isSelected = activeSubmissionId === sub.id;
+                
+                const cardBorder = isSelected ? 'border-primary-500 bg-primary-50/20' : 'border-slate-100 hover:border-slate-200 bg-slate-50/60';
+                const statusBadge = sub.status === 'evaluated' 
+                    ? `<span class="bg-emerald-100 text-emerald-800 text-[10px] px-2 py-0.5 rounded font-bold">ตรวจแล้ว (${getScoreSum(sub.evaluatorScores)} คะแนน)</span>` 
+                    : `<span class="bg-amber-100 text-amber-800 text-[10px] px-2 py-0.5 rounded font-bold animate-pulse">รอตรวจประเมิน</span>`;
+
+                const scn = scenarios.find(s => s.id === sub.scenarioId);
+
+                card.className = `p-4 rounded-xl border ${cardBorder} transition cursor-pointer space-y-2 relative`;
+                card.onclick = () => selectSubmissionForEvaluation(sub.id);
+                card.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-xs leading-snug">${sub.nurseName}</h4>
+                            <span class="text-[10px] text-slate-500 block mt-0.5"><i class="fa-regular fa-building"></i> ${sub.department}</span>
+                        </div>
+                        ${statusBadge}
+                    </div>
+                    <p class="text-[10px] text-slate-600 line-clamp-1 border-t border-slate-200/50 pt-1.5"><i class="fa-regular fa-file-text"></i> ${scn ? scn.title : "เคสจำลอง (ถูกลบออกแล้ว)"}</p>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Sum utility
+        function getScoreSum(arr) {
+            if (!arr || arr.length === 0) return 0;
+            return arr.reduce((a, b) => a + b, 0);
+        }
+
+        // Seed database with mock nurse responses
+        function seedMockSubmissions() {
+            if (scenarios.length === 0) {
+                showToast("ไม่สามารถสร้างฐานข้อมูลสุ่มได้ เนื่องจากไม่มีโจทย์สถานการณ์จำลองในระบบ คลีนข้อมูลและสร้างเคสใหม่ก่อนค่ะ", "error");
+                return;
+            }
+
+            const depts = ["OPD อายุรกรรม", "หอผู้ป่วยวิกฤต (ICU)", "อุบัติเหตุและฉุกเฉิน (ER)", "OPD นรีเวชกรรม", "OPD กุมารเวชกรรม"];
+            const names = ["พว. สมพงษ์ ใจเย็น", "พว. เกสร สุวรรณ", "พว. สุขวิทย์ รักดี", "พว. ปวีณา ดีงาม", "พว. บรรพต ยอดรัก"];
+            
+            names.forEach((name, i) => {
+                const scnTarget = scenarios[i % scenarios.length];
+                const sub = {
+                    id: "sub-seed-" + i + "-" + Date.now(),
+                    nurseName: name,
+                    department: depts[i % depts.length],
+                    scenarioId: scnTarget.id,
+                    answers: {
+                        s: `วิเคราะห์ประเด็นทางจริยธรรมของโจทย์ : ${scnTarget.title} พบว่าพฤติกรรมการตัดสินใจมีความซับซ้อนและท้าทายจรรยาบรรณวิชาชีพ...`,
+                        m: "ทบทวนระเบียบพยาบาลและกฎระเบียบ : มีการอ้างอิงและศึกษาพ.ร.บ. คุ้มครองสิทธิ์ หรือแนวทางปฏิบัติทางจริยธรรมขององค์กรอย่างสอดคล้องกัน...",
+                        i: "ทำความเข้าใจความตระหนักรู้และอารมณ์ความรู้สึก : ตระหนักว่าผู้รับบริการมีความทุกข์เครียด ญาติกดดัน และตัวบุคลากรเกิดความท้าทายจิตใจ...",
+                        l: "บทเรียนการเติบโตภายในวิชาชีพ : เกิดการเรียนรู้ทักษะที่นำไปสู่การปรับปรุงและหลีกเลี่ยงความขัดแย้งในงานเชิงรุก...",
+                        e: "แผน 3M เชิงรูปธรรม :\n- Mind: ครองใจตั้งมั่นในศีลธรรมวิชาชีพ\n- Mouth: สื่อสารตอบรับปัญหาอย่างสุภาพ อ่อนโยน\n- Muscle: เร่งกระบวนการตรวจรักษาความปลอดภัยด้วยความรอบคอบ..."
+                    },
+                    selfScores: [3, 4, 3, 3, 4, 3],
+                    evaluatorScores: (i % 2 === 0) ? [4, 3, 3, 4, 3, 3] : [],
+                    feedback: (i % 2 === 0) ? "ชิ้นงานสมบูรณ์แบบมาก วิเคราะห์แยกแยะมิติความขัดแย้งได้ตรงประเด็น นำหลักปฏิบัติ 3M ไปปฏิบัติได้จริง" : "",
+                    evaluatedBy: (i % 2 === 0) ? "พว.สายใจ แสนรัก (หัวหน้างานการพยาบาล)" : "",
+                    evaluatedAt: (i % 2 === 0) ? new Date().toISOString() : "",
+                    status: (i % 2 === 0) ? "evaluated" : "pending"
+                };
+                submissions.push(sub);
+            });
+
+            localStorage.setItem(APP_STATE_KEY, JSON.stringify(submissions));
+            renderSubmissionList();
+            showToast("สร้างข้อมูลจำลองเพื่อการสาธิตสำเร็จ 5 รายการ!", "success");
+        }
+
+        // Activates evaluator workspace panel
+        function selectSubmissionForEvaluation(id) {
+            activeSubmissionId = id;
+            
+            document.getElementById('empty-evaluation-state').classList.add('hidden');
+            document.getElementById('active-evaluation-container').classList.remove('hidden');
+
+            const sub = submissions.find(s => s.id === id);
+            const scn = scenarios.find(scn => scn.id === sub.scenarioId);
+
+            document.getElementById('view-nurse-name').innerText = sub.nurseName;
+            document.getElementById('view-nurse-dept').innerText = sub.department;
+            document.getElementById('view-scenario-badge').innerText = scn ? scn.code : "#SCN-69";
+            document.getElementById('view-scenario-desc').innerText = scn ? scn.desc : "โจทย์สถานการณ์เดิมถูกลบออกจากฐานข้อมูลระบบแล้ว";
+
+            document.getElementById('view-ans-s').innerText = sub.answers.s;
+            document.getElementById('view-ans-m').innerText = sub.answers.m;
+            document.getElementById('view-ans-i').innerText = sub.answers.i;
+            document.getElementById('view-ans-l').innerText = sub.answers.l;
+            document.getElementById('view-ans-e').innerText = sub.answers.e;
+
+            document.getElementById('view-self-total-score').innerText = `${getScoreSum(sub.selfScores)} / 24 คะแนน`;
+            
+            rubrics.forEach((q, idx) => {
+                const selfValHolder = document.getElementById(`self-${q.id}-val`);
+                if (selfValHolder) {
+                    selfValHolder.innerText = sub.selfScores[idx] || 0;
+                }
+            });
+
+            const hasGraded = sub.status === 'evaluated';
+            const scoresToUse = hasGraded ? sub.evaluatorScores : [3, 3, 3, 3, 3, 3]; // Default evaluation score index
+            
+            rubrics.forEach((q, idx) => {
+                const targetScore = scoresToUse[idx];
+                const radio = document.querySelector(`input[name="eval-q-${q.id}"][value="${targetScore}"]`);
+                if (radio) radio.checked = true;
+            });
+
+            document.getElementById('evaluator-feedback').value = sub.feedback || "";
+
+            updateLiveEvalScore();
+            renderSubmissionList();
+        }
+
+        // Cancel Evaluator work panel and return to baseline status
+        function cancelEvaluation() {
+            activeSubmissionId = null;
+            document.getElementById('active-evaluation-container').classList.add('hidden');
+            document.getElementById('empty-evaluation-state').classList.remove('hidden');
+            renderSubmissionList();
+        }
+
+        // Submit committee evaluation and update states
+        function submitEvaluation() {
+            if (!activeSubmissionId) return;
+
+            const subIndex = submissions.findIndex(s => s.id === activeSubmissionId);
+            if (subIndex === -1) return;
+
+            const evalScores = [];
+            rubrics.forEach(q => {
+                const checkedRadio = document.querySelector(`input[name="eval-q-${q.id}"]:checked`);
+                evalScores.push(checkedRadio ? parseInt(checkedRadio.value) : 3);
+            });
+
+            const feedback = document.getElementById('evaluator-feedback').value.trim();
+
+            submissions[subIndex].evaluatorScores = evalScores;
+            submissions[subIndex].feedback = feedback;
+            submissions[subIndex].status = "evaluated";
+            submissions[subIndex].evaluatedBy = "พว.สายใจ แสนรัก (กรรมการจริยธรรมฯ)";
+            submissions[subIndex].evaluatedAt = new Date().toISOString();
+
+            localStorage.setItem(APP_STATE_KEY, JSON.stringify(submissions));
+
+            showToast(`บันทึกผลการประเมินเรียบร้อยแล้ว ยินดีด้วยค่ะ!`, "success");
+
+            cancelEvaluation();
+        }
+
+        // Chart render instance controllers
+        let deptChartInstance = null;
+        let passRatioChartInstance = null;
+
+        // Populate metrics and run analytical dashboards
+        function renderAdminDashboard() {
+            const totalSubmissions = submissions.length;
+            const evaluatedSubmissions = submissions.filter(s => s.status === 'evaluated');
+            const totalEvaluated = evaluatedSubmissions.length;
+            const pendingCount = totalSubmissions - totalEvaluated;
+
+            const TARGET_NURSES_COUNT = 15; // Benchmark target sample
+            const participationRate = totalSubmissions > 0 ? Math.round((totalSubmissions / TARGET_NURSES_COUNT) * 100) : 0;
+            document.getElementById('kpi-participation-rate').innerText = `${participationRate}%`;
+
+            const passCount = evaluatedSubmissions.filter(s => getScoreSum(s.evaluatorScores) >= 14).length;
+            const failCount = totalEvaluated - passCount;
+            const passingRate = totalEvaluated > 0 ? Math.round((passCount / totalEvaluated) * 100) : 0;
+
+            document.getElementById('kpi-passing-rate').innerText = `${passingRate}%`;
+            document.getElementById('kpi-total-submissions').innerText = totalSubmissions;
+            document.getElementById('kpi-evaluated-ratio').innerText = `ตรวจแล้ว ${totalEvaluated} ราย, รอตรวจ ${pendingCount} ราย`;
+
+            let totalGap = 0;
+            evaluatedSubmissions.forEach(s => {
+                const selfSum = getScoreSum(s.selfScores);
+                const evalSum = getScoreSum(s.evaluatorScores);
+                totalGap += Math.abs(selfSum - evalSum);
+            });
+            const avgGap = totalEvaluated > 0 ? (totalGap / totalEvaluated).toFixed(2) : "0.00";
+            document.getElementById('kpi-perception-gap').innerText = avgGap;
+
+            // Generate analytical visuals with Chart.js
+            renderDeptPerformanceCharts(evaluatedSubmissions);
+            renderPassRatioPieCharts(passCount, failCount, pendingCount);
+        }
+
+        // Build score breakdown statistics by department
+        function renderDeptPerformanceCharts(evaluatedSubmissions) {
+            const deptScores = {};
+            const deptCounts = {};
+            
+            const departments = ["OPD อายุรกรรม", "หอผู้ป่วยวิกฤต (ICU)", "อุบัติเหตุและฉุกเฉิน (ER)", "OPD นรีเวชกรรม", "OPD กุมารเวชกรรม"];
+            departments.forEach(d => {
+                deptScores[d] = 0;
+                deptCounts[d] = 0;
+            });
+
+            evaluatedSubmissions.forEach(s => {
+                if (deptScores[s.department] !== undefined) {
+                    deptScores[s.department] += getScoreSum(s.evaluatorScores);
+                    deptCounts[s.department] += 1;
+                }
+            });
+
+            const deptAverages = departments.map(d => {
+                return deptCounts[d] > 0 ? parseFloat((deptScores[d] / deptCounts[d]).toFixed(1)) : 0;
+            });
+
+            const ctxDept = document.getElementById('deptChart').getContext('2d');
+            if (deptChartInstance) deptChartInstance.destroy();
+
+            deptChartInstance = new Chart(ctxDept, {
+                type: 'bar',
+                data: {
+                    labels: departments,
+                    datasets: [{
+                        label: 'คะแนนสะท้อนคิดเฉลี่ย (เต็ม 24 คะแนน)',
+                        data: deptAverages,
+                        backgroundColor: 'rgba(20, 184, 166, 0.75)',
+                        borderColor: 'rgba(13, 148, 136, 1)',
+                        borderWidth: 1.5,
+                        borderRadius: 8,
+                        barThickness: 25
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { min: 0, max: 24, ticks: { font: { family: 'Kanit' } } },
+                        x: { ticks: { font: { family: 'Kanit', size: 10 } } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        // Build passing benchmark pie ratios
+        function renderPassRatioPieCharts(passCount, failCount, pendingCount) {
+            document.getElementById('pass-count-text').innerText = passCount;
+            document.getElementById('fail-count-text').innerText = failCount + pendingCount;
+
+            const ctxRatio = document.getElementById('passRatioChart').getContext('2d');
+            if (passRatioChartInstance) passRatioChartInstance.destroy();
+
+            passRatioChartInstance = new Chart(ctxRatio, {
+                type: 'doughnut',
+                data: {
+                    labels: ['ผ่านเกณฑ์ (14 คะแนนขึ้นไป)', 'ยังไม่ผ่าน/รอประเมิน'],
+                    datasets: [{
+                        data: [passCount, failCount + pendingCount],
+                        backgroundColor: ['#14b8a6', '#f43f5e'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { font: { family: 'Kanit', size: 10 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Build rows inside database administrator table
+        function renderAdminTable() {
+            const tableBody = document.getElementById('admin-table-rows');
+            const searchVal = document.getElementById('admin-search').value.toLowerCase().trim();
+            const filterStatus = document.getElementById('admin-filter-status').value;
+
+            tableBody.innerHTML = "";
+
+            const filtered = submissions.filter(s => {
+                const matchesSearch = s.nurseName.toLowerCase().includes(searchVal) || s.department.toLowerCase().includes(searchVal);
+                const matchesFilter = filterStatus === 'all' || s.status === filterStatus;
+                return matchesSearch && matchesFilter;
+            });
+
+            if (filtered.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="p-8 text-center text-slate-400">ไม่พบรายการข้อมูลในฐานระบบประเมินขณะนี้</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            filtered.forEach(s => {
+                const selfSum = getScoreSum(s.selfScores);
+                const evalSum = getScoreSum(s.evaluatorScores);
+                const gap = s.status === 'evaluated' ? Math.abs(selfSum - evalSum) : "-";
+                
+                const statusBadge = s.status === 'evaluated'
+                    ? `<span class="bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full text-[10px] font-bold border border-emerald-200">ประเมินแล้ว</span>`
+                    : `<span class="bg-amber-50 text-amber-700 px-2.5 py-1 rounded-full text-[10px] font-bold border border-amber-200 animate-pulse">รอตรวจ</span>`;
+
+                let kpiBadge = `<span class="text-slate-400">-</span>`;
+                if (s.status === 'evaluated') {
+                    kpiBadge = evalSum >= 14 
+                        ? `<span class="text-teal-600 font-bold"><i class="fa-solid fa-square-check"></i> ผ่านเกณฑ์</span>` 
+                        : `<span class="text-rose-500 font-bold"><i class="fa-solid fa-triangle-exclamation"></i> ต้องปรับปรุง</span>`;
+                }
+
+                const scn = scenarios.find(sc => sc.id === s.scenarioId);
+
+                const row = document.createElement('tr');
+                row.className = "hover:bg-slate-50 transition border-b border-slate-100";
+                row.innerHTML = `
+                    <td class="p-3 font-semibold text-slate-900">${s.nurseName}</td>
+                    <td class="p-3 text-slate-500">${s.department}</td>
+                    <td class="p-3 text-slate-600 font-normal max-w-[150px] truncate">${scn ? scn.title : "เคสทดสอบ (ถูกลบออกแล้ว)"}</td>
+                    <td class="p-3 text-center font-bold text-amber-700">${selfSum} คะแนน</td>
+                    <td class="p-3 text-center font-bold ${s.status === 'evaluated' ? 'text-primary-700' : 'text-slate-400'}">${s.status === 'evaluated' ? evalSum + ' คะแนน' : '-'}</td>
+                    <td class="p-3 text-center font-semibold text-slate-600">${gap}</td>
+                    <td class="p-3 text-center">${statusBadge}</td>
+                    <td class="p-3 text-center">${kpiBadge}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Open confirm dialog before resetting entire evaluation database
+        function triggerResetLmsData() {
+            showCustomConfirm(
+                "รีเซ็ตคะแนนทั้งหมด?",
+                "คุณต้องการรีเซ็ตผลงานการเขียนของพยาบาล และผลคะแนนตรวจจากกรรมการทั้งหมดกลับสู่ค่าเริ่มต้นใช่หรือไม่? (การกระทำนี้จะล้างข้อมูลส่งงานทั้งหมด)",
+                () => {
+                    localStorage.removeItem(APP_STATE_KEY);
+                    submissions = [...BASELINE_SUBMISSIONS];
+                    localStorage.setItem(APP_STATE_KEY, JSON.stringify(submissions));
+                    renderAdminDashboard();
+                    renderAdminTable();
+                    showToast("รีเซ็ตคะแนนสะท้อนคิดทั้งหมดเรียบร้อยแล้วค่ะ", "warning");
+                },
+                "รีเซ็ตคะแนน"
+            );
+        }
+
+        // Build and export evaluation database as a clean CSV
+        function exportToCSV() {
+            let csvContent = "\ufeff"; // BOM prefix to handle Thai encoding issues in MS Excel
+            csvContent += "รหัสบันทึก,ชื่อ-นามสกุล,หอผู้ป่วย/หน่วยงาน,รหัสโจทย์จำลอง,คะแนนประเมินตนเอง,คะแนนกรรมการ,ส่วนต่าง Gap,สถานะการประเมิน,ผลสรุป KPI,ผู้ประเมิน,วันที่บันทึกระบบ\n";
+
+            submissions.forEach(s => {
+                const scn = scenarios.find(sc => sc.id === s.scenarioId);
+                const selfSum = getScoreSum(s.selfScores);
+                const evalSum = s.status === 'evaluated' ? getScoreSum(s.evaluatorScores) : "-";
+                const gap = s.status === 'evaluated' ? Math.abs(selfSum - evalSum) : "-";
+                const kpiStatus = s.status === 'evaluated' ? (getScoreSum(s.evaluatorScores) >= 14 ? "ผ่านเกณฑ์" : "ต้องปรับปรุง") : "รอตรวจ";
+                const dateString = s.evaluatedAt ? new Date(s.evaluatedAt).toLocaleDateString('th-TH') : "-";
+
+                const cleanName = s.nurseName.replace(/,/g, " ");
+                const cleanDept = s.department.replace(/,/g, " ");
+                const cleanScn = scn ? scn.code : "SCN-DEL";
+                const evaluator = s.evaluatedBy ? s.evaluatedBy.replace(/,/g, " ") : "-";
+
+                csvContent += `${s.id},${cleanName},${cleanDept},${cleanScn},${selfSum},${evalSum},${gap},${s.status === 'evaluated' ? 'ประเมินแล้ว' : 'รอตรวจ'},${kpiStatus},${evaluator},${dateString}\n`;
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", `SMILE-3M_Reflection_Report_2569.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showToast("ดึงรายงานและดาวน์โหลดไฟล์ CSV สำเร็จแล้วค่ะ", "success");
+        }
+
+        // Render current scenarios list inside admin setting tab
+        function renderAdminScenariosConfigList() {
+            const container = document.getElementById('admin-scenarios-config-list');
+            container.innerHTML = "";
+
+            if (scenarios.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 py-3 text-center italic">ไม่มีโจทย์สถานการณ์จำลองเปิดใช้ในระบบ</p>`;
+                return;
+            }
+
+            scenarios.forEach(scn => {
+                const item = document.createElement('div');
+                item.className = "flex items-center justify-between p-3 rounded-lg border border-slate-100 bg-slate-50/70 text-xs hover:bg-slate-50 transition";
+                item.innerHTML = `
+                    <div class="space-y-1 max-w-[70%]">
+                        <span class="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-100 px-1.5 py-0.5 rounded">${scn.code}</span>
+                        <h5 class="font-bold text-slate-800 truncate">${scn.title}</h5>
+                        <p class="text-[10px] text-slate-400 line-clamp-1">${scn.desc}</p>
+                    </div>
+                    <div class="flex gap-1">
+                        <button onclick="editScenarioInForm(${scn.id})" class="p-1.5 text-primary-600 hover:text-primary-800 hover:bg-white rounded transition"><i class="fa-solid fa-pen-to-square"></i></button>
+                        <button onclick="triggerDeleteScenario(${scn.id})" class="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-white rounded transition"><i class="fa-solid fa-trash-can"></i></button>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // Loads chosen scenario into editor config inputs
+        function editScenarioInForm(id) {
+            const scn = scenarios.find(s => s.id === id);
+            if (scn) {
+                document.getElementById('config-scenario-id').value = scn.id;
+                document.getElementById('config-scenario-code').value = scn.code;
+                document.getElementById('config-scenario-title').value = scn.title;
+                document.getElementById('config-scenario-desc').value = scn.desc;
+                document.getElementById('btn-save-scenario-text').innerText = "อัปเดตเคส";
+                showToast(`โหลดเคส ${scn.code} เข้าสู้ตัวแก้ไขข้อความแล้วค่ะ`, "success");
+            }
+        }
+
+        // Reset scenario editing inputs
+        function clearScenarioForm() {
+            document.getElementById('config-scenario-id').value = "";
+            document.getElementById('config-scenario-code').value = "";
+            document.getElementById('config-scenario-title').value = "";
+            document.getElementById('config-scenario-desc').value = "";
+            document.getElementById('btn-save-scenario-text').innerText = "บันทึกเคส";
+        }
+
+        // Save new scenario config or update existing
+        function saveScenarioConfig() {
+            const idVal = document.getElementById('config-scenario-id').value;
+            const codeVal = document.getElementById('config-scenario-code').value.trim();
+            const titleVal = document.getElementById('config-scenario-title').value.trim();
+            const descVal = document.getElementById('config-scenario-desc').value.trim();
+
+            if (!codeVal || !titleVal || !descVal) {
+                showToast("กรุณากรอกข้อมูลข้อเขียนจำลองให้ครบถ้วนก่อนทำการบันทึก", "error");
+                return;
+            }
+
+            if (idVal) {
+                // Update mode
+                const idx = scenarios.findIndex(s => s.id === parseInt(idVal));
+                if (idx !== -1) {
+                    scenarios[idx].code = codeVal;
+                    scenarios[idx].title = titleVal;
+                    scenarios[idx].desc = descVal;
+                    showToast(`อัปเดตข้อมูลสถานการณ์จำลอง ${codeVal} สำเร็จ`, "success");
+                }
+            } else {
+                // Add mode
+                const newId = scenarios.length > 0 ? Math.max(...scenarios.map(s => s.id)) + 1 : 1;
+                scenarios.push({
+                    id: newId,
+                    code: codeVal,
+                    title: titleVal,
+                    desc: descVal
+                });
+                showToast(`เพิ่มสถานการณ์จำลอง ${codeVal} เข้าสู่ระบบสำเร็จ`, "success");
+            }
+
+            // Sync database
+            localStorage.setItem(SCENARIOS_STATE_KEY, JSON.stringify(scenarios));
+            clearScenarioForm();
+            renderSystemComponents();
+        }
+
+        // Trigger scenario deletion confirmation modal
+        function triggerDeleteScenario(id) {
+            const scn = scenarios.find(s => s.id === id);
+            if (!scn) return;
+
+            showCustomConfirm(
+                "ยืนยันการลบโจทย์?",
+                `คุณแน่ใจว่าต้องการลบโจทย์จำลอง "${scn.title}" หรือไม่? ข้อมูลการส่งรายงานของพยาบาลที่ผูกกับเคสนี้จะคงอยู่แต่อาจจะขึ้นสถานะโจทย์จำลองถูกลบ`,
+                () => {
+                    scenarios = scenarios.filter(s => s.id !== id);
+                    localStorage.setItem(SCENARIOS_STATE_KEY, JSON.stringify(scenarios));
+                    renderSystemComponents();
+                    showToast("ลบสถานการณ์จำลองสำเร็จเรียบร้อย", "warning");
+                },
+                "ลบโจทย์"
+            );
+        }
+
+        // Render dynamic list of 6 rubric configurations
+        function renderAdminRubricsConfigList() {
+            const container = document.getElementById('admin-rubrics-config-list');
+            container.innerHTML = "";
+
+            rubrics.forEach(rub => {
+                const block = document.createElement('div');
+                block.className = "p-4 rounded-xl border border-slate-100 bg-slate-50/50 space-y-3 text-xs";
+                block.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-slate-800 text-xs">${rub.id.toUpperCase()} Dimension Config</span>
+                        <input type="text" id="rub-category-${rub.id}" value="${rub.category}" class="px-2.5 py-1 text-xs font-bold border border-slate-200 rounded-lg outline-none focus:ring-1 focus:ring-primary-500 w-[70%]">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 mb-0.5">คำถามนำประเมินตนเองสำหรับพยาบาล (Self-Assessment Prompt)</label>
+                        <textarea id="rub-text-${rub.id}" rows="2" class="w-full p-2 text-xs border border-slate-200 rounded-lg outline-none focus:ring-1 focus:ring-primary-500 leading-snug">${rub.text}</textarea>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 mb-0.5">คีย์คำอธิบาย/รูบริกให้คะแนนสำหรับกรรมการ (Committee Guidelines)</label>
+                        <textarea id="rub-guide-${rub.id}" rows="2" class="w-full p-2 text-xs border border-slate-200 rounded-lg outline-none focus:ring-1 focus:ring-primary-500 leading-snug">${rub.guide}</textarea>
+                    </div>
+                `;
+                container.appendChild(block);
+            });
+        }
+
+        // Save rubric customized changes to state and persist
+        function saveRubricsConfig() {
+            rubrics.forEach(rub => {
+                const catVal = document.getElementById(`rub-category-${rub.id}`).value.trim();
+                const textVal = document.getElementById(`rub-text-${rub.id}`).value.trim();
+                const guideVal = document.getElementById(`rub-guide-${rub.id}`).value.trim();
+
+                if (catVal && textVal && guideVal) {
+                    rub.category = catVal;
+                    rub.text = textVal;
+                    rub.guide = guideVal;
+                }
+            });
+
+            localStorage.setItem(RUBRICS_STATE_KEY, JSON.stringify(rubrics));
+            renderSystemComponents();
+            showToast("อัปเดตเกณฑ์คะแนนรูบริกและระบบแบบฟอร์มสำเร็จเรียบร้อยค่ะ!", "success");
+        }
+
+        // Restore factory configurations for rubrics criteria
+        function triggerResetRubricsToDefault() {
+            showCustomConfirm(
+                "คืนค่าเกณฑ์รูบริกดั้งเดิม?",
+                "คุณต้องการรีเซ็ตคำและโครงสร้างเกณฑ์คะแนนรูบริก (S-M-I-L-E-3M) กลับคืนสู่อัตลักษณ์ดั้งเดิมจากโรงงานใช่หรือไม่?",
+                () => {
+                    localStorage.removeItem(RUBRICS_STATE_KEY);
+                    rubrics = [...FACTORY_RUBRIC_CONFIG];
+                    localStorage.setItem(RUBRICS_STATE_KEY, JSON.stringify(rubrics));
+                    renderSystemComponents();
+                    showToast("คืนค่าเกณฑ์รูบริกสู่รูปแบบดั้งเดิมเรียบร้อยแล้วค่ะ", "warning");
+                },
+                "คืนค่ารูบริก"
+            );
+        }
+
+        // Toggle mobile nav drawers
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const icon = document.getElementById('menu-icon');
+            if (menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden');
+                icon.className = "fa-solid fa-xmark text-xl";
+            } else {
+                menu.classList.add('hidden');
+                icon.className = "fa-solid fa-bars text-xl";
+            }
+        }
+    </script>
+</body>
+</html>
